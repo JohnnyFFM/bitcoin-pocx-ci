@@ -12,12 +12,19 @@ on:
       - '**'
     tags-ignore:
       - '**'
+  # PoCX: ci-pocx.yml calls this workflow with product 'pocx'. Run directly, it tests ENABLE_POCX=OFF.
+  workflow_call:
+    inputs:
+      product:
+        type: string
+        default: bitcoin
 
 concurrency:
-  group: ${{ github.event_name != 'pull_request' && github.run_id || github.ref }}
+  group: ${{ inputs.product || 'bitcoin' }}-${{ github.event_name != 'pull_request' && github.run_id || github.ref }}
   cancel-in-progress: true
 
 env:
+  CI_PRODUCT: ${{ inputs.product || 'bitcoin' }}  # PoCX: read by the hooks in test/pocx/ci
   CI_FAILFAST_TEST_LEAVE_DANGLING: 1  # GHA does not care about dangling processes and setting this variable avoids killing the CI script itself on error
   REPO_USE_WARP_RUNNERS: 'bitcoin/bitcoin' # Use warp runners for this repo, instead of falling back to the slow GHA runners
 
@@ -120,7 +127,7 @@ jobs:
       - name: Compile and run tests
         run: |
           # Run tests on commits after the last merge commit and before the PR head commit
-          git rebase --exec "git merge --no-commit origin/${GITHUB_BASE_REF} && python3 ./.github/ci-test-each-commit-exec.py && git reset --hard" ${{ env.TEST_BASE }}
+          git rebase --exec "git merge --no-commit origin/${GITHUB_BASE_REF} && python3 ./test/pocx/ci/each_commit.py && git reset --hard" ${{ env.TEST_BASE }}
 
   macos-native-arm64:
     name: ${{ matrix.job-name }}
@@ -135,7 +142,7 @@ jobs:
     # in Github repository settings.
     if: ${{ vars.SKIP_BRANCH_PUSH != 'true' || github.event_name == 'pull_request' }}
 
-    timeout-minutes: 120
+    timeout-minutes: ${{ inputs.product == 'pocx' && 360 || 120 }}
 
     strategy:
       fail-fast: false
@@ -279,7 +286,7 @@ jobs:
 
       - name: Generate build system
         run: |
-          py -3 .github/ci-windows.py ${{ matrix.job-type }} generate
+          py -3 test/pocx/ci/windows.py native ${{ matrix.job-type }} generate
 
       - name: Save vcpkg binary cache
         uses: actions/cache/save@v5
@@ -435,20 +442,20 @@ jobs:
         run: py -3 .github/ci-windows-cross.py prepare_tests
 
       - name: Run unit tests
-        run: py -3 .github/ci-windows-cross.py run_unit_tests
+        run: py -3 test/pocx/ci/windows.py cross run_unit_tests
 
       - name: Run functional tests
         env:
           TEST_RUNNER_EXTRA: "--timeout-factor=${{ env.TEST_RUNNER_TIMEOUT_FACTOR }} ${{ case(github.event_name == 'pull_request', '', '--extended') }}"
         run: |
-          py -3 .github/ci-windows-cross.py run_functional_tests
+          py -3 test/pocx/ci/windows.py cross run_functional_tests
 
   ci-matrix:
     name: ${{ matrix.name }}
     needs: runners
     runs-on: ${{ needs.runners.outputs.provider == 'warp' && matrix.warp-runner || matrix.fallback-runner }}
     if: ${{ vars.SKIP_BRANCH_PUSH != 'true' || github.event_name == 'pull_request' }}
-    timeout-minutes: ${{ matrix.timeout-minutes }}
+    timeout-minutes: ${{ inputs.product == 'pocx' && 360 || matrix.timeout-minutes }}
 
     env:
       DANGER_CI_ON_HOST_FOLDERS: 1

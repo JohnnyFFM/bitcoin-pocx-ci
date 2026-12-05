@@ -219,6 +219,8 @@ if(ENABLE_WALLET)
       walletmodeltransaction.h
       walletview.cpp
       walletview.h
+      $<$<BOOL:${ENABLE_POCX}>:forgingassignmentdialog.cpp>
+      $<$<BOOL:${ENABLE_POCX}>:forgingassignmentdialog.h>
   )
   target_link_libraries(bitcoinqt
     PRIVATE
@@ -294,7 +296,11 @@ if(ENABLE_IPC)
 endif()
 
 if(BUILD_GUI_TESTS)
-  add_subdirectory(test)
+  if(ENABLE_POCX)
+    add_subdirectory(../pocx/test/qt test)
+  else()
+    add_subdirectory(test)
+  endif()
 endif()
 
 find_program(XGETTEXT_EXECUTABLE xgettext)
