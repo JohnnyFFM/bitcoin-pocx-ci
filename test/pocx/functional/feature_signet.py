@@ -10,6 +10,7 @@ from test_framework.util import assert_equal
 from pathlib import Path
 import importlib.machinery
 import importlib.util
+import logging
 from test_framework.blocktools import add_witness_commitment, create_coinbase, SIGNET_HEADER
 from test_framework.crypto import secp256k1
 from test_framework.key import ECKey, ORDER, rfc6979_nonce
@@ -121,7 +122,12 @@ def signet_miner_helpers(source_root):
     loader = importlib.machinery.SourceFileLoader('upstream_signet_helpers', path)
     spec = importlib.util.spec_from_loader(loader.name, loader)
     module = importlib.util.module_from_spec(spec)
+    # The tool configures logging to stderr on import; the test runner fails a test that writes there.
+    handlers = list(logging.root.handlers)
     loader.exec_module(module)
+    for handler in logging.root.handlers[:]:
+        if handler not in handlers:
+            logging.root.removeHandler(handler)
     return module
 
 

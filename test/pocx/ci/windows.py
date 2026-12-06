@@ -28,6 +28,9 @@ def native_generate(product, ci_type):
     driver = load('.github/ci-windows.py', 'upstream_windows')
     if product == 'bitcoin':
         driver.GENERATE_OPTIONS[ci_type].append('-DENABLE_POCX=OFF')
+    # Temporary, remove with the update to v31.3: CMake 4.5 on the Windows runners fails
+    # upstream's -Werror=dev on upstream's own files (bitcoin/bitcoin#36913).
+    driver.GENERATE_OPTIONS[ci_type].append('-Wno-error=non-target-directive')
     driver.generate(ci_type)
 
 
