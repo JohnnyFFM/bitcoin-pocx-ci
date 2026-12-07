@@ -97,7 +97,7 @@ class VersionBitsWarningTest(BitcoinTestFramework):
         self.wait_until(lambda: not node.getblockchaininfo()['initialblockdownload'])
 
         # Check that we're not getting any versionbit-related warnings in get*info()
-        assert not VB_PATTERN.match(", ".join(node.getmininginfo()["warnings"]))
+        assert not VB_PATTERN.match(", ".join(node.get_mining_info()["warnings"]))
         assert not VB_PATTERN.match(", ".join(node.getnetworkinfo()["warnings"]))
 
         self.log.info("Check that there is a warning if previous VB_BLOCKS have >=VB_THRESHOLD blocks with unknown versionbits version.")
