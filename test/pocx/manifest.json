@@ -156,6 +156,7 @@
     "mining_template_verification.py": "functional/mining_template_verification.py",
     "p2p_initial_headers_sync.py": "functional/p2p_initial_headers_sync.py",
     "feature_remove_pruned_files_on_startup.py": "functional/feature_remove_pruned_files_on_startup.py",
+    "feature_prune_stale_fork.py": "functional/feature_prune_stale_fork.py",
     "wallet_v3_txs.py": "functional/wallet_v3_txs.py",
     "feature_rbf.py": "functional/feature_rbf.py",
     "feature_utxo_set_hash.py": "functional/feature_utxo_set_hash.py",
@@ -298,7 +299,6 @@
     "wallet_spend_unconfirmed.py",
     "wallet_timelock.py",
     "tool_bench_sanity_check.py",
-    "feature_prune_stale_fork.py",
     "p2p_private_broadcast_cap.py"
   ],
   "framework_copies": {
