@@ -8,6 +8,7 @@
 #include <tinyformat.h>
 #include <util/fs_helpers.h>
 #include <util/log.h>
+#include <util/overflow.h>
 
 #include <stdexcept>
 
@@ -59,8 +60,8 @@ size_t FlatFileSeq::Allocate(const FlatFilePos& pos, size_t add_size, bool& out_
 {
     out_of_space = false;
 
-    uint64_t n_old_chunks = (pos.nPos + m_chunk_size - 1) / m_chunk_size;
-    uint64_t n_new_chunks = (pos.nPos + add_size + m_chunk_size - 1) / m_chunk_size;
+    uint64_t n_old_chunks = CeilDiv(pos.nPos, uint64_t{m_chunk_size});
+    uint64_t n_new_chunks = CeilDiv(pos.nPos + add_size, uint64_t{m_chunk_size});
     if (n_new_chunks > n_old_chunks) {
         uint64_t old_size = pos.nPos;
         uint64_t new_size = n_new_chunks * m_chunk_size;

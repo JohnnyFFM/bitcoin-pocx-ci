@@ -36,7 +36,6 @@ bool DecodeFixedHex(std::string_view hex, std::span<uint8_t> out)
 #endif
 
 #include <memory>
-#include <span>
 #include <sstream>
 
 uint256 CBlockHeader::GetHash() const
