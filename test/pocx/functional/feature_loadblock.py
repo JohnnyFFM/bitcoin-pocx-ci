@@ -26,7 +26,6 @@ class LoadblockTest(BitcoinTestFramework):
         self.setup_clean_chain = True
         self.pocx_synchronized_generation = True
         self.num_nodes = 2
-        self.supports_cli = False
 
     def run_test(self):
         self.nodes[1].setnetworkactive(state=False)
