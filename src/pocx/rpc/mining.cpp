@@ -10,6 +10,7 @@
 #include <logging.h>
 #include <node/context.h>
 #include <node/miner.h>
+#include <node/mining_args.h>
 #include <node/warnings.h>
 #include <rpc/server.h>
 #include <rpc/server_util.h>
@@ -79,9 +80,9 @@ void ShutdownPoCXScheduler() {}
  * Get mining information
  * Returns height, generationSignature, baseTarget, targetDeadline
  */
-static RPCHelpMan get_mining_info()
+static RPCMethod get_mining_info()
 {
-    return RPCHelpMan{"get_mining_info",
+    return RPCMethod{"get_mining_info",
         "Get current mining information.\n",
         {},
         RPCResult{
@@ -111,7 +112,7 @@ static RPCHelpMan get_mining_info()
             HelpExampleCli("get_mining_info", "")
             + HelpExampleRpc("get_mining_info", "")
         },
-        [&](const RPCHelpMan& self, const JSONRPCRequest& request) -> UniValue
+        [&](const RPCMethod& self, const JSONRPCRequest& request) -> UniValue
         {
             NodeContext& node = EnsureAnyNodeContext(request.context);
             const CTxMemPool& mempool = EnsureMemPool(node);
@@ -131,9 +132,8 @@ static RPCHelpMan get_mining_info()
             if (node::BlockAssembler::m_last_block_weight) result.pushKV("currentblockweight", *node::BlockAssembler::m_last_block_weight);
             if (node::BlockAssembler::m_last_block_num_txs) result.pushKV("currentblocktx", *node::BlockAssembler::m_last_block_num_txs);
             result.pushKV("pooledtx", mempool.size());
-            node::BlockAssembler::Options assembler_options;
-            node::ApplyArgsManOptions(*node.args, assembler_options);
-            result.pushKV("blockmintxfee", ValueFromAmount(assembler_options.blockMinFeeRate.GetFeePerK()));
+            const auto mining_options{node::FlattenMiningOptions(node.mining_args)};
+            result.pushKV("blockmintxfee", ValueFromAmount(CHECK_NONFATAL(mining_options.block_min_fee_rate)->GetFeePerK()));
             result.pushKV("chain", chainman.GetParams().GetChainTypeString());
             if (chainman.GetParams().GetChainType() == ChainType::SIGNET) {
                 result.pushKV("signet_challenge", HexStr(consensusParams.signet_challenge));
@@ -156,9 +156,9 @@ static RPCHelpMan get_mining_info()
  * Submit mining nonce (PoCX protocol compatible)
  * Validates and submits nonce with full PoCX parameters
  */
-static RPCHelpMan submit_nonce()
+static RPCMethod submit_nonce()
 {
-    return RPCHelpMan{"submit_nonce",
+    return RPCMethod{"submit_nonce",
         "Submit a PoCX nonce solution.\n",
         {
             {"block_hash", RPCArg::Type::STR_HEX, RPCArg::Optional::NO, "Previous block hash"},
@@ -195,7 +195,7 @@ static RPCHelpMan submit_nonce()
             HelpExampleCli("submit_nonce", "\"blockhash...\" 12345 \"gensig...\" 18325193796 \"1234567890abcdef1234567890abcdef12345678\" \"seed...\" 999888777 1 123456789")
             + HelpExampleRpc("submit_nonce", "\"blockhash...\", 12345, \"gensig...\", 18325193796, \"1234567890abcdef1234567890abcdef12345678\", \"seed...\", 999888777, 1, 123456789")
         },
-        [&](const RPCHelpMan& self, const JSONRPCRequest& request) -> UniValue
+        [&](const RPCMethod& self, const JSONRPCRequest& request) -> UniValue
         {
             NodeContext& node = EnsureAnyNodeContext(request.context);
             ChainstateManager& chainman = EnsureChainman(node);

@@ -82,7 +82,7 @@ bool ForgeRegtestBlockImpl(
     const int64_t block_time = std::max(min_time, now);
 
     if (Params().IsMockableChain() && GetMockTime().count() != 0) {
-        if (now < block_time) SetMockTime(block_time);
+        if (now < block_time) SetMockTime(std::chrono::seconds{block_time});
         block.nTime = static_cast<uint32_t>(block_time);
     } else {
         if (now < min_time) {

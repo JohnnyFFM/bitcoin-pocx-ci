@@ -66,9 +66,9 @@ static std::optional<UniValue> PendingPlotOperation(const CTxMemPool& mempool, c
 // Node-Category RPC Commands (no wallet required)
 //
 
-static RPCHelpMan get_assignment()
+static RPCMethod get_assignment()
 {
-    return RPCHelpMan{"get_assignment",
+    return RPCMethod{"get_assignment",
         "Get assignment details for a specific plot address\n"
         "Returns the current assignment status and details for a plot address.\n"
         "The status is the confirmed one. An assignment or revocation for the plot that is\n"
@@ -105,7 +105,7 @@ static RPCHelpMan get_assignment()
             + HelpExampleCli("get_assignment", "\"pocx1qplot...\" 800000")
             + HelpExampleRpc("get_assignment", "\"pocx1qplot...\"")
         },
-        [&](const RPCHelpMan& self, const JSONRPCRequest& request) -> UniValue
+        [&](const RPCMethod& self, const JSONRPCRequest& request) -> UniValue
         {
             std::string plot_address = request.params[0].get_str();
 

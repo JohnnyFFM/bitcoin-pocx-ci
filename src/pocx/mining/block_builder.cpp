@@ -85,11 +85,10 @@ std::unique_ptr<interfaces::BlockTemplate> PoCXBlockBuilder::CreateTemplate(
     ::node::BlockCreateOptions options;
     options.coinbase_output_script = coinbase_script;
     options.use_mempool = true;
-    // This builder submits a finished coinbase without adding an extranonce.
-    // At heights 1..16 the BIP34 prefix alone is shorter than consensus permits.
-    options.include_dummy_extranonce = true;
 
-    return m_mining->createNewBlock(options);
+    // The coinbase is submitted as built: at heights 1..16 the template pads the
+    // BIP34 prefix itself. No cooldown: forge on the current tip as before.
+    return m_mining->createNewBlock(options, /*cooldown=*/false);
 }
 
 void PoCXBlockBuilder::FillPoCXProof(

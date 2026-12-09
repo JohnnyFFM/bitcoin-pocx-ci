@@ -74,9 +74,9 @@ using ::wallet::GetWalletForJSONRPCRequest;
 // Wallet-Category RPC Commands (require wallet access)
 //
 
-static RPCHelpMan create_assignment()
+static RPCMethod create_assignment()
 {
-    return RPCHelpMan{"create_assignment",
+    return RPCMethod{"create_assignment",
         "Create a forging assignment transaction (OP_RETURN-only architecture)\n"
         "Creates an OP_RETURN output with POCX marker + plot address + forging address (46 bytes total).\n"
         "Transaction must be signed by plot owner to prove ownership.\n"
@@ -102,7 +102,7 @@ static RPCHelpMan create_assignment()
             + HelpExampleCli("create_assignment", "\"bc1qplot...\" \"bc1qforger...\" 0.0001")
             + HelpExampleRpc("create_assignment", "\"bc1qplot...\", \"bc1qforger...\"")
         },
-        [&](const RPCHelpMan& self, const JSONRPCRequest& request) -> UniValue
+        [&](const RPCMethod& self, const JSONRPCRequest& request) -> UniValue
         {
             std::shared_ptr<::wallet::CWallet> const pwallet = GetWalletForJSONRPCRequest(request);
             if (!pwallet) {
@@ -132,7 +132,7 @@ static RPCHelpMan create_assignment()
 
             const auto& tx = *tx_result;
 
-            pwallet->CommitTransaction(tx, /*mapValue=*/{}, /*orderForm=*/{});
+            pwallet->CommitTransaction(tx);
             ThrowIfRejectedByMempool(*pwallet, tx);
 
             UniValue result(UniValue::VOBJ);
@@ -146,9 +146,9 @@ static RPCHelpMan create_assignment()
     };
 }
 
-static RPCHelpMan revoke_assignment()
+static RPCMethod revoke_assignment()
 {
-    return RPCHelpMan{"revoke_assignment",
+    return RPCMethod{"revoke_assignment",
         "Revoke a forging assignment (OP_RETURN-only architecture)\n"
         "Creates an OP_RETURN output with XCOP marker + plot address (26 bytes total).\n"
         "Transaction must be signed by plot owner to prove ownership.\n"
@@ -171,7 +171,7 @@ static RPCHelpMan revoke_assignment()
             HelpExampleCli("revoke_assignment", "\"bc1qplot...\"")
             + HelpExampleRpc("revoke_assignment", "\"bc1qplot...\"")
         },
-        [&](const RPCHelpMan& self, const JSONRPCRequest& request) -> UniValue
+        [&](const RPCMethod& self, const JSONRPCRequest& request) -> UniValue
         {
             std::shared_ptr<::wallet::CWallet> const pwallet = GetWalletForJSONRPCRequest(request);
             if (!pwallet) {
@@ -200,7 +200,7 @@ static RPCHelpMan revoke_assignment()
 
             const auto& tx = *tx_result;
 
-            pwallet->CommitTransaction(tx, /*mapValue=*/{}, /*orderForm=*/{});
+            pwallet->CommitTransaction(tx);
             ThrowIfRejectedByMempool(*pwallet, tx);
 
             UniValue result(UniValue::VOBJ);

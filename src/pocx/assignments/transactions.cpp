@@ -99,9 +99,9 @@ util::Result<CTransactionRef> CreateForgingTransactionImpl(
     // --- 3. Resolve feerate ---
     CCoinControl cc = coin_control;
     if (!cc.m_feerate.has_value()) {
-        FeeCalculation feeCalc;
-        cc.m_feerate = GetMinimumFeeRate(wallet, cc, &feeCalc);
-        if (feeCalc.reason == FeeReason::FALLBACK && !wallet.m_allow_fallback_fee) {
+        const auto min_fee_rate{GetMinimumFeeRate(wallet, cc)};
+        cc.m_feerate = min_fee_rate.fee_rate;
+        if (min_fee_rate.fee_reason == FeeReason::FALLBACK && !wallet.m_allow_fallback_fee) {
             return util::Error{strprintf(_("Fee estimation failed. Fallbackfee is disabled. Wait a few blocks or enable %s."), "-fallbackfee")};
         }
     }
