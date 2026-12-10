@@ -299,7 +299,22 @@
     "wallet_spend_unconfirmed.py",
     "wallet_timelock.py",
     "tool_bench_sanity_check.py",
-    "p2p_private_broadcast_cap.py"
+    "p2p_private_broadcast_cap.py",
+    "feature_torcontrol.py",
+    "feature_txindex_compatibility.py",
+    "feature_utxo_abort_on_error.py",
+    "interface_gui.py",
+    "interface_ipc_cli.py",
+    "p2p_bip434_feature.py",
+    "p2p_connection_limits.py",
+    "p2p_private_broadcast_completion.py",
+    "p2p_tx_relay_rate_limit.py",
+    "rpc_echo_payload.py",
+    "rpc_openrpc.py",
+    "wallet_ancient_migration.py",
+    "wallet_deprecated_rbf.py",
+    "wallet_derivehdkey.py",
+    "wallet_exported_watchonly.py"
   ],
   "framework_copies": {
     "test_framework/bitcoin_test_node.py": "test_framework/test_node.py",

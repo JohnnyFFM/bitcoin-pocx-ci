@@ -254,7 +254,7 @@ class MiningTemplateVerificationTest(BitcoinTestFramework):
     def parallel_test(self, node, block_3):
         # Ensure that getblocktemplate can be called concurrently by many threads.
         self.log.info("Check blocks in parallel")
-        check_50_blocks = lambda n: [
+        check_50_blocks = lambda n: [  # noqa: E731
             assert_template(n, block_3, "bad-txns-inputs-missingorspent", submit=False)
             for _ in range(50)
         ]

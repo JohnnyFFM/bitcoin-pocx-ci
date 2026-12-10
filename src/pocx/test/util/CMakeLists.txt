@@ -13,7 +13,6 @@ add_library(pocx_test_util STATIC EXCLUDE_FROM_ALL
   ${PROJECT_SOURCE_DIR}/src/test/util/random.cpp
   ${PROJECT_SOURCE_DIR}/src/test/util/script.cpp
   setup_common.cpp
-  ${PROJECT_SOURCE_DIR}/src/test/util/str.cpp
   ${PROJECT_SOURCE_DIR}/src/test/util/time.cpp
   ${PROJECT_SOURCE_DIR}/src/test/util/transaction_utils.cpp
   ${PROJECT_SOURCE_DIR}/src/test/util/txmempool.cpp
@@ -24,7 +23,8 @@ add_library(pocx_test_util STATIC EXCLUDE_FROM_ALL
 target_link_libraries(pocx_test_util
   PRIVATE
     core_interface
-    Boost::headers
+    $<TARGET_NAME_IF_EXISTS:Boost::headers>
+    $<$<BOOL:${ENABLE_WALLET}>:SQLite3::SQLite3>
   PUBLIC
     univalue
 )

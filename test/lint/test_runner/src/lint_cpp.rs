@@ -133,6 +133,9 @@ pub fn lint_remove_all() -> LintResult {
             // These are likely not avoidable.
             ":(exclude)src/test/kernel/test_kernel.cpp",
             ":(exclude)src/test/util/setup_common.cpp",
+            // PoCX: the adapted copies of the two files above.
+            ":(exclude)src/pocx/test/kernel/test_kernel.cpp",
+            ":(exclude)src/pocx/test/util/setup_common.cpp",
         ])
         .status()
         .expect("command error")

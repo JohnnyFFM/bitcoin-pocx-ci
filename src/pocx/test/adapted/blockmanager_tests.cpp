@@ -44,6 +44,7 @@ BOOST_AUTO_TEST_CASE(blockmanager_find_block_pos)
     };
     BlockManager blockman{*Assert(m_node.shutdown_signal), blockman_opts};
     // simulate adding a genesis block normally
+    LOCK(::cs_main);
     BOOST_CHECK_EQUAL(blockman.WriteBlock(params->GenesisBlock(), 0).nPos, STORAGE_HEADER_BYTES);
     // simulate what happens during reindex
     // simulate a well-formed genesis block being found at offset 8 in the blk00000.dat file
@@ -259,6 +260,7 @@ BOOST_AUTO_TEST_CASE(blockmanager_flush_block_file)
     constexpr int TEST_BLOCK_SIZE{287};
 
     // Blockstore is empty
+    LOCK(::cs_main);
     BOOST_CHECK_EQUAL(blockman.CalculateCurrentUsage(), 0);
 
     // Write the first block to a new location.
@@ -308,7 +310,7 @@ BOOST_FIXTURE_TEST_CASE(blockmanager_pocx_header_validation, TestChain100Setup)
     CBlock read;
     const auto& genesis = Params().GenesisBlock();
     // Genesis has no mining signature/proof; its exact hash identifies it.
-    const auto genesis_pos = blockman.WriteBlock(genesis, 0);
+    const auto genesis_pos = WITH_LOCK(::cs_main, return blockman.WriteBlock(genesis, 0));
     BOOST_REQUIRE(blockman.ReadBlock(read, genesis_pos, {}));
     BOOST_CHECK_EQUAL(read.GetHash(), genesis.GetHash());
 
@@ -316,12 +318,12 @@ BOOST_FIXTURE_TEST_CASE(blockmanager_pocx_header_validation, TestChain100Setup)
     CBlock valid;
     BOOST_REQUIRE(blockman.ReadBlock(valid, *tip));
     BOOST_REQUIRE(valid.nHeight > 0);
-    const auto valid_pos = blockman.WriteBlock(valid, valid.nHeight);
+    const auto valid_pos = WITH_LOCK(::cs_main, return blockman.WriteBlock(valid, valid.nHeight));
     BOOST_REQUIRE(blockman.ReadBlock(read, valid_pos, {}));
     BOOST_CHECK_EQUAL(read.GetHash(), valid.GetHash());
 
     auto reject = [&](const CBlock& block) {
-        const auto pos = blockman.WriteBlock(block, valid.nHeight);
+        const auto pos = WITH_LOCK(::cs_main, return blockman.WriteBlock(block, valid.nHeight));
         {
             ASSERT_DEBUG_LOG("Errors in block header");
             BOOST_CHECK(!blockman.ReadBlock(read, pos, {}));
@@ -366,6 +368,28 @@ BOOST_FIXTURE_TEST_CASE(blockmanager_pocx_header_validation, TestChain100Setup)
     bad.nHeight = -1;
     resign(bad);
     reject(bad);
+}
+
+BOOST_FIXTURE_TEST_CASE(prune_lock_update_and_delete, TestingSetup)
+{
+    LOCK(::cs_main);
+    auto& chainman{*Assert(m_node.chainman)};
+    auto& blockman{chainman.m_blockman};
+
+    // Create a prune lock
+    blockman.UpdatePruneLock("test_lock", node::PruneLockInfo{.height_first = 100});
+
+    // Update it to a new height
+    blockman.UpdatePruneLock("test_lock", node::PruneLockInfo{.height_first = 200});
+
+    // Delete existing prune lock
+    BOOST_CHECK(blockman.DeletePruneLock("test_lock"));
+
+    // Verify deletion worked by trying to delete the same lock again
+    BOOST_CHECK(!blockman.DeletePruneLock("test_lock"));
+
+    // Deleting a non-existent lock returns false
+    BOOST_CHECK(!blockman.DeletePruneLock("nonexistent"));
 }
 
 BOOST_AUTO_TEST_SUITE_END()

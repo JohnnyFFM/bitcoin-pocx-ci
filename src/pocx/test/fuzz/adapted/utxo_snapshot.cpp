@@ -21,6 +21,7 @@
 #include <test/fuzz/util.h>
 #include <test/util/mining.h>
 #include <test/util/setup_common.h>
+#include <test/util/time.h>
 #include <uint256.h>
 #include <util/check.h>
 #include <util/fs.h>
@@ -59,7 +60,7 @@ void sanity_check_snapshot()
     LOCK(cs_main);
     auto& cs{node.chainman->ActiveChainstate()};
     cs.ForceFlushStateToDisk(/*wipe_cache=*/false);
-    const auto stats{*Assert(kernel::ComputeUTXOStats(kernel::CoinStatsHashType::HASH_SERIALIZED, &cs.CoinsDB(), node.chainman->m_blockman))};
+    const auto stats{*Assert(kernel::ComputeUTXOStats(kernel::CoinStatsHashType::HASH_SERIALIZED, cs.CoinsDB(), node.chainman->m_blockman))};
     const auto cp_au_data{*Assert(node.chainman->GetParams().AssumeutxoForHeight(2 * COINBASE_MATURITY))};
     Assert(stats.nHeight == cp_au_data.height);
     Assert(stats.nTransactions + 1 == cp_au_data.m_chain_tx_count); // +1 for the genesis tx.
@@ -79,7 +80,7 @@ void initialize_chain()
         return CreateBlockChain(2 * COINBASE_MATURITY, *params);
     }()};
     g_chain = &chain;
-    SetMockTime(chain.back()->Time());
+    FakeNodeClock node_clock{chain.back()->Time()};
 
     // Make sure we can generate a valid snapshot.
     sanity_check_snapshot();
@@ -113,8 +114,8 @@ void utxo_snapshot_fuzz(FuzzBufferType buffer)
     // PoCX forging can advance the 200-block fixture beyond the timestamp of
     // the original PoW fixture. Keep the fuzzed time at least at its tip so
     // ProcessNewBlockHeaders does not reject valid fixture headers as future.
-    SetMockTime(std::max(ConsumeTime(fuzzed_data_provider, /*min=*/1296688602),
-                         g_chain->back()->Time()));
+    FakeNodeClock node_clock{std::max(ConsumeTime(fuzzed_data_provider, /*min=*/1296688602),
+                                      g_chain->back()->Time())};
     auto& setup{*g_setup};
     bool dirty_chainman{false}; // Reuse the global chainman, but reset it when it is dirty
     auto& chainman{*setup.m_node.chainman};
@@ -148,7 +149,7 @@ void utxo_snapshot_fuzz(FuzzBufferType buffer)
                 outfile << coinbase->GetHash();
                 WriteCompactSize(outfile, 1); // number of coins for the hash
                 WriteCompactSize(outfile, 0); // index of coin
-                outfile << Coin(coinbase->vout[0], height, /*fCoinBaseIn=*/1);
+                outfile << Coin(coinbase->vout[0], height, /*fCoinBaseIn=*/true);
                 height++;
             }
         }
@@ -160,7 +161,7 @@ void utxo_snapshot_fuzz(FuzzBufferType buffer)
             outfile << coinbase->GetHash();
             WriteCompactSize(outfile, 1);   // number of coins for the hash
             WriteCompactSize(outfile, 999); // index of coin
-            outfile << Coin{coinbase->vout[0], /*nHeightIn=*/999, /*fCoinBaseIn=*/0};
+            outfile << Coin{coinbase->vout[0], /*nHeightIn=*/999, /*fCoinBaseIn=*/false};
         }
         assert(outfile.fclose() == 0);
     }

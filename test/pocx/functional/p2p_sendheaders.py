@@ -151,7 +151,7 @@ class BaseNode(P2PInterface):
         self.send_without_ping(getblocks_message)
 
     def wait_for_block_announcement(self, block_hash, timeout=60):
-        test_function = lambda: self.last_blockhash_announced == block_hash
+        test_function = lambda: self.last_blockhash_announced == block_hash  # noqa: E731
         self.wait_until(test_function, timeout=timeout)
 
     def on_inv(self, message):
@@ -177,7 +177,7 @@ class BaseNode(P2PInterface):
     def check_last_headers_announcement(self, headers):
         """Test whether the last headers announcements received are right.
            Headers may be announced across more than one message."""
-        test_function = lambda: (len(self.recent_headers_announced) >= len(headers))
+        test_function = lambda: (len(self.recent_headers_announced) >= len(headers))  # noqa: E731
         self.wait_until(test_function)
         with p2p_lock:
             assert_equal(self.recent_headers_announced, headers)
@@ -189,7 +189,7 @@ class BaseNode(P2PInterface):
         """Test whether the last announcement received had the right inv.
         inv should be a list of block hashes."""
 
-        test_function = lambda: self.block_announced
+        test_function = lambda: self.block_announced  # noqa: E731
         self.wait_until(test_function)
 
         with p2p_lock:

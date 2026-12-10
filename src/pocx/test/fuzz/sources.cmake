@@ -16,6 +16,7 @@ set(POCX_FUZZ_SOURCES
   ${CMAKE_CURRENT_SOURCE_DIR}/adapted/block_header.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/adapted/block_index.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/adapted/block_index_tree.cpp
+  ${PROJECT_SOURCE_DIR}/src/test/fuzz/block_policy_estimator.cpp
   ${PROJECT_SOURCE_DIR}/src/test/fuzz/blockfilter.cpp
   ${PROJECT_SOURCE_DIR}/src/test/fuzz/bloom_filter.cpp
   ${PROJECT_SOURCE_DIR}/src/test/fuzz/buffered_file.cpp
@@ -35,6 +36,7 @@ set(POCX_FUZZ_SOURCES
   ${PROJECT_SOURCE_DIR}/src/test/fuzz/crypto_hkdf_hmac_sha256_l32.cpp
   ${PROJECT_SOURCE_DIR}/src/test/fuzz/crypto_poly1305.cpp
   ${PROJECT_SOURCE_DIR}/src/test/fuzz/cuckoocache.cpp
+  ${PROJECT_SOURCE_DIR}/src/test/fuzz/dbwrapper.cpp
   ${PROJECT_SOURCE_DIR}/src/test/fuzz/decode_tx.cpp
   ${PROJECT_SOURCE_DIR}/src/test/fuzz/descriptor_parse.cpp
   ${PROJECT_SOURCE_DIR}/src/test/fuzz/deserialize.cpp
@@ -73,6 +75,7 @@ set(POCX_FUZZ_SOURCES
   ${PROJECT_SOURCE_DIR}/src/test/fuzz/overflow.cpp
   ${PROJECT_SOURCE_DIR}/src/test/fuzz/p2p_handshake.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/adapted/p2p_headers_presync.cpp
+  ${PROJECT_SOURCE_DIR}/src/test/fuzz/p2p_private_broadcast.cpp
   ${PROJECT_SOURCE_DIR}/src/test/fuzz/p2p_transport_serialization.cpp
   ${PROJECT_SOURCE_DIR}/src/test/fuzz/pcp.cpp
   ${PROJECT_SOURCE_DIR}/src/test/fuzz/package_eval.cpp
@@ -82,11 +85,11 @@ set(POCX_FUZZ_SOURCES
   ${PROJECT_SOURCE_DIR}/src/test/fuzz/parse_script.cpp
   ${PROJECT_SOURCE_DIR}/src/test/fuzz/parse_univalue.cpp
   ${PROJECT_SOURCE_DIR}/src/test/fuzz/partially_downloaded_block.cpp
-  ${PROJECT_SOURCE_DIR}/src/test/fuzz/policy_estimator.cpp
   ${PROJECT_SOURCE_DIR}/src/test/fuzz/policy_estimator_io.cpp
   ${PROJECT_SOURCE_DIR}/src/test/fuzz/poolresource.cpp
   ${PROJECT_SOURCE_DIR}/src/test/fuzz/prevector.cpp
   ${PROJECT_SOURCE_DIR}/src/test/fuzz/primitives_transaction.cpp
+  ${PROJECT_SOURCE_DIR}/src/test/fuzz/private_broadcast.cpp
   ${PROJECT_SOURCE_DIR}/src/test/fuzz/process_message.cpp
   ${PROJECT_SOURCE_DIR}/src/test/fuzz/process_messages.cpp
   ${PROJECT_SOURCE_DIR}/src/test/fuzz/protocol.cpp

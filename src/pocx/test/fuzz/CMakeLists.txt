@@ -3,9 +3,12 @@
 include(sources.cmake)
 add_subdirectory(${PROJECT_SOURCE_DIR}/src/test/fuzz/util ${CMAKE_CURRENT_BINARY_DIR}/util)
 add_executable(fuzz ${POCX_FUZZ_SOURCES})
+if(ENABLE_IPC)
+  add_subdirectory(${PROJECT_SOURCE_DIR}/src/ipc/test/fuzz ${CMAKE_CURRENT_BINARY_DIR}/ipc)
+endif()
 add_windows_application_manifest(fuzz)
 target_link_libraries(fuzz core_interface fuzzer_interface test_fuzz bitcoin_cli
-  bitcoin_common bitcoin_util minisketch leveldb univalue secp256k1 Boost::headers libevent::extra)
+  bitcoin_common bitcoin_util minisketch leveldb univalue secp256k1 Boost::headers)
 if(HAVE_AVX2)
   set_property(SOURCE shabal.cpp APPEND PROPERTY COMPILE_DEFINITIONS ENABLE_AVX2)
 endif()

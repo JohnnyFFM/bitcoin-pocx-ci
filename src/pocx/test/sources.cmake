@@ -13,6 +13,7 @@ set(POCX_TEST_SOURCES
   ${PROJECT_SOURCE_DIR}/src/test/base32_tests.cpp
   ${PROJECT_SOURCE_DIR}/src/test/base58_tests.cpp
   ${PROJECT_SOURCE_DIR}/src/test/base64_tests.cpp
+  ${PROJECT_SOURCE_DIR}/src/test/baseindex_tests.cpp
   ${PROJECT_SOURCE_DIR}/src/test/bech32_tests.cpp
   ${PROJECT_SOURCE_DIR}/src/test/bip32_tests.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/adapted/bip324_tests.cpp
@@ -22,7 +23,9 @@ set(POCX_TEST_SOURCES
   ${PROJECT_SOURCE_DIR}/src/test/blockfilter_tests.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/adapted/blockmanager_tests.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/adapted/bloom_tests.cpp
+  ${PROJECT_SOURCE_DIR}/src/test/blockpolicyestimator_tests.cpp
   ${PROJECT_SOURCE_DIR}/src/test/bswap_tests.cpp
+  ${PROJECT_SOURCE_DIR}/src/test/btcsignals_tests.cpp
   ${PROJECT_SOURCE_DIR}/src/test/caches_tests.cpp
   ${PROJECT_SOURCE_DIR}/src/test/chain_tests.cpp
   ${PROJECT_SOURCE_DIR}/src/test/chainstate_write_tests.cpp
@@ -40,6 +43,7 @@ set(POCX_TEST_SOURCES
   ${CMAKE_CURRENT_SOURCE_DIR}/adapted/denialofservice_tests.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/adapted/descriptor_tests.cpp
   ${PROJECT_SOURCE_DIR}/src/test/disconnected_transactions.cpp
+  ${PROJECT_SOURCE_DIR}/src/test/fees_util_tests.cpp
   ${PROJECT_SOURCE_DIR}/src/test/feefrac_tests.cpp
   ${PROJECT_SOURCE_DIR}/src/test/feerounder_tests.cpp
   ${PROJECT_SOURCE_DIR}/src/test/flatfile_tests.cpp
@@ -54,13 +58,13 @@ set(POCX_TEST_SOURCES
   ${CMAKE_CURRENT_SOURCE_DIR}/adapted/key_tests.cpp
   ${PROJECT_SOURCE_DIR}/src/test/logging_tests.cpp
   ${PROJECT_SOURCE_DIR}/src/test/mempool_tests.cpp
+  ${PROJECT_SOURCE_DIR}/src/test/mempool_fee_estimator_tests.cpp
   ${PROJECT_SOURCE_DIR}/src/test/merkle_tests.cpp
   ${PROJECT_SOURCE_DIR}/src/test/merkleblock_tests.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/adapted/miner_tests.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/adapted/miniminer_tests.cpp
   ${PROJECT_SOURCE_DIR}/src/test/miniscript_tests.cpp
   ${PROJECT_SOURCE_DIR}/src/test/minisketch_tests.cpp
-  ${PROJECT_SOURCE_DIR}/src/test/mock_process.cpp
   ${PROJECT_SOURCE_DIR}/src/test/multisig_tests.cpp
   ${PROJECT_SOURCE_DIR}/src/test/bip328_tests.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/adapted/net_peer_connection_tests.cpp
@@ -73,12 +77,11 @@ set(POCX_TEST_SOURCES
   ${PROJECT_SOURCE_DIR}/src/test/pcp_tests.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/adapted/peerman_tests.cpp
   ${PROJECT_SOURCE_DIR}/src/test/pmt_tests.cpp
-  ${PROJECT_SOURCE_DIR}/src/test/policyestimator_tests.cpp
   ${PROJECT_SOURCE_DIR}/src/test/pool_tests.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/adapted/pow_tests.cpp
   ${PROJECT_SOURCE_DIR}/src/test/prevector_tests.cpp
   ${PROJECT_SOURCE_DIR}/src/test/private_broadcast_tests.cpp
-  ${PROJECT_SOURCE_DIR}/src/test/raii_event_tests.cpp
+  ${PROJECT_SOURCE_DIR}/src/test/psbt_tests.cpp
   ${PROJECT_SOURCE_DIR}/src/test/random_tests.cpp
   ${PROJECT_SOURCE_DIR}/src/test/rbf_tests.cpp
   ${PROJECT_SOURCE_DIR}/src/test/rest_tests.cpp

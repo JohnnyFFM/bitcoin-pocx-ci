@@ -6,19 +6,17 @@
 #include <chainparams.h>
 #include <common/args.h>
 #include <consensus/validation.h>
+#include <kernel/chainparams.h>
 #include <primitives/block.h>
 #include <pocx/bench/block_fixture.h>
 #include <primitives/transaction.h>
 #include <serialize.h>
-#include <span.h>
 #include <streams.h>
-#include <util/chaintype.h>
+#include <util/check.h>
 #include <validation.h>
 
-#include <cassert>
-#include <cstddef>
 #include <memory>
-#include <optional>
+#include <span>
 #include <vector>
 
 // These are the two major time-sinks which happen after we have fully received
@@ -31,41 +29,37 @@ static void DeserializeBlockTest(benchmark::Bench& bench)
     const CBlock fixture = pocx::bench::MakeHistoricalTransactionBlock(*testing_setup);
     DataStream stream;
     stream << TX_WITH_WITNESS(fixture);
-    const size_t encoded_size = stream.size();
-    std::byte a{0};
-    stream.write({&a, 1}); // Prevent compaction
-
+    const std::vector<std::byte> block_data{stream.begin(), stream.end()};
     bench.unit("block").run([&] {
         CBlock block;
-        stream >> TX_WITH_WITNESS(block);
-        bool rewound = stream.Rewind(encoded_size);
-        assert(rewound);
+        SpanReader{block_data} >> TX_WITH_WITNESS(block);
+        assert(block.vtx.size() == fixture.vtx.size());
     });
 }
 
-static void DeserializeAndCheckBlockTest(benchmark::Bench& bench)
+static void CheckBlockTest(benchmark::Bench& bench)
 {
     const auto testing_setup = MakeNoLogFileContext<const TestingSetup>();
     const CBlock fixture = pocx::bench::MakeHistoricalTransactionBlock(*testing_setup);
     DataStream stream;
     stream << TX_WITH_WITNESS(fixture);
-    const size_t encoded_size = stream.size();
-    std::byte a{0};
-    stream.write({&a, 1}); // Prevent compaction
+    const std::vector<std::byte> block_data{stream.begin(), stream.end()};
 
     const auto& consensus = testing_setup->m_node.chainman->GetConsensus();
 
-    bench.unit("block").run([&] {
-        CBlock block; // Note that CBlock caches its checked state, so we need to recreate it here
-        stream >> TX_WITH_WITNESS(block);
-        bool rewound = stream.Rewind(encoded_size);
-        assert(rewound);
-
-        BlockValidationState validationState;
-        bool checked = CheckBlock(block, validationState, consensus);
-        assert(checked);
-    });
+    CBlock block;
+    bench.unit("block")
+        .setup([&] {
+            block = CBlock{};
+            SpanReader{block_data} >> TX_WITH_WITNESS(block);
+            assert(block.vtx.size() == fixture.vtx.size());
+        })
+        .run([&] {
+            BlockValidationState validationState;
+            const bool checked{CheckBlock(block, validationState, consensus)};
+            assert(checked);
+        });
 }
 
 BENCHMARK(DeserializeBlockTest);
-BENCHMARK(DeserializeAndCheckBlockTest);
+BENCHMARK(CheckBlockTest);

@@ -11,7 +11,7 @@ foreach(source IN LISTS POCX_TEST_SOURCES)
 endforeach()
 add_executable(test_pocx ${POCX_TEST_SOURCES})
 target_link_libraries(test_pocx core_interface pocx_test_util bitcoin_cli bitcoin_node
-  bitcoin_consensus minisketch secp256k1 Boost::headers libevent::extra
+  bitcoin_consensus minisketch secp256k1 Boost::headers
   $<TARGET_NAME_IF_EXISTS:USDT::headers>)
 if(ENABLE_WALLET)
   target_link_libraries(test_pocx bitcoin_wallet)
@@ -28,7 +28,7 @@ endif()
 add_windows_application_manifest(test_pocx)
 # Reuse data without maintaining copies; headers live only in the build tree.
 foreach(data base58_encode_decode bip341_wallet_vectors blockfilters key_io_invalid
-    key_io_valid script_tests sighash tx_invalid tx_valid real_proof_vectors)
+    key_io_valid script_tests sighash siphash tx_invalid tx_valid real_proof_vectors)
   set(input "${PROJECT_SOURCE_DIR}/src/test/data/${data}.json")
   if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/data/${data}.json")
     set(input "${CMAKE_CURRENT_SOURCE_DIR}/data/${data}.json")
@@ -59,17 +59,14 @@ foreach(source IN LISTS POCX_TEST_SOURCES)
   list(TRANSFORM suites
     REPLACE "(BOOST_FIXTURE_TEST_SUITE|BOOST_AUTO_TEST_SUITE)\\(" ""
   )
-  # The mock_process test suite does not contain unit tests.
-  list(REMOVE_ITEM suites "mock_process")
   foreach(suite IN LISTS suites)
     add_test(NAME ${suite}
-      COMMAND test_pocx --run_test=${suite} --catch_system_error=no --log_level=test_suite -- DEBUG_LOG_OUT
+      COMMAND test_pocx --run_test=${suite} --catch_system_error=no --log_level=test_suite -- -printtoconsole=1
     )
     set_property(TEST ${suite} PROPERTY
       SKIP_REGULAR_EXPRESSION
         "no test cases matching filter"
         "skipping script_assets_test"
-        "skipping total_ram"
     )
   endforeach()
 endforeach()

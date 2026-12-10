@@ -364,11 +364,13 @@ void ReadFromStream(FuzzedDataProvider& fuzzed_data_provider, Stream& stream) no
     }
 }
 
+#ifndef ENABLE_POCX
 inline void FinalizeHeader(CBlockHeader& header, const ChainstateManager& chainman)
 {
     while (!CheckProofOfWork(header.GetHash(), header.nBits, chainman.GetParams().GetConsensus())) {
         ++(header.nNonce);
     }
 }
+#endif
 
 #endif // BITCOIN_TEST_FUZZ_UTIL_H

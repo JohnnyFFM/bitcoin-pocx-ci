@@ -16,7 +16,7 @@ if(CMAKE_CROSSCOMPILING)
 else()
   add_executable(pocx_kernel_fixture_generator fixture_generator.cpp)
   target_link_libraries(pocx_kernel_fixture_generator PRIVATE core_interface bitcoin_node
-    bitcoin_consensus bitcoin_common bitcoin_util secp256k1 univalue Boost::headers libevent::extra)
+    bitcoin_consensus bitcoin_common bitcoin_util secp256k1 univalue Boost::headers)
   add_windows_application_manifest(pocx_kernel_fixture_generator)
   add_custom_command(OUTPUT "${fixture}" "${header}"
     COMMAND pocx_kernel_fixture_generator "${fixture}"
