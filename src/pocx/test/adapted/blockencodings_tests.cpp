@@ -348,7 +348,7 @@ BOOST_AUTO_TEST_CASE(ReceiveWithExtraTransactions) {
     mtx.vin[0].prevout.hash = Txid::FromUint256(rand_ctx.rand256());
     block.vtx.push_back(MakeTransactionRef(std::move(mtx)));
     block.hashMerkleRoot = BlockMerkleRoot(block);
-    while (!CheckProofOfWork(block.GetHash(), block.nBits, Params().GetConsensus())) ++block.nNonce;
+    SolveHeader(block);
 
     std::vector<std::pair<Wtxid, CTransactionRef>> extra_txn;
     extra_txn.resize(10);

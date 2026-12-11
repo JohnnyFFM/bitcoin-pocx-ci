@@ -1,5 +1,6 @@
 // Copyright (c) 2026 The Bitcoin PoCX developers
 // Distributed under the MIT software license; see COPYING.
+#include <crypto/hex_base.h>
 #include <pocx/algorithms/encoding.h>
 #include <pocx/consensus/batch_validation.h>
 #include <pocx/consensus/proof.h>

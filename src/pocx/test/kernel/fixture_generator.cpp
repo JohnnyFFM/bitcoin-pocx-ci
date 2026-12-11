@@ -125,7 +125,7 @@ std::vector<CBlock> Chain(const CChainParams& params, size_t count, bool spend)
                 tx.vout.emplace_back(output.nValue - COIN - fees, script);
             }
             SignatureData signature;
-            Require(ProduceSignature(provider, MutableTransactionSignatureCreator(tx, 0, output.nValue, SIGHASH_ALL),
+            Require(ProduceSignature(provider, MutableTransactionSignatureCreator(tx, 0, output.nValue, {.sighash_type = SIGHASH_ALL}),
                                      output.scriptPubKey, signature), "Cannot sign fixture payment");
             UpdateInput(tx.vin[0], signature);
             payment = MakeTransactionRef(std::move(tx));
