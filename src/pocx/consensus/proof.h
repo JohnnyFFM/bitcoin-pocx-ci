@@ -5,17 +5,17 @@
 #ifndef BITCOIN_POCX_CONSENSUS_PROOF_H
 #define BITCOIN_POCX_CONSENSUS_PROOF_H
 
-#include <array>
+#include <array> // IWYU pragma: keep
 #include <cstdint>
 #include <limits>
 
 // Include Bitcoin Core headers for complete type definitions
-class CTransaction;
-class TxValidationState;
-class CCoinsViewCache;
-class CTxMemPool;
-enum class ForgingState : uint8_t; // Forward declaration from coins.h
-namespace Consensus { struct Params; }
+class CTransaction; // IWYU pragma: keep
+class TxValidationState; // IWYU pragma: keep
+class CCoinsViewCache; // IWYU pragma: keep
+class CTxMemPool; // IWYU pragma: keep
+enum class ForgingState : uint8_t; // IWYU pragma: keep
+namespace Consensus { struct Params; } // IWYU pragma: keep
 
 namespace pocx {
 namespace consensus {

@@ -92,7 +92,9 @@ class FullBlockTest(BitcoinTestFramework):
         self.num_nodes = 2
         self.pocx_synchronized_generation = False
         self.setup_clean_chain = True
-        self.extra_args = [['-testactivationheight=bip34@2'], ['-testactivationheight=bip34@2']]
+        # Override the functional-test default of 1 thread on the node under test to
+        # exercise the multi-threaded prevout prefetching path in this block-heavy test.
+        self.extra_args = [['-testactivationheight=bip34@2', '-prevoutfetchthreads=8'], ['-testactivationheight=bip34@2']]
 
     def setup_network(self):
         self.setup_nodes()

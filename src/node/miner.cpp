@@ -24,7 +24,9 @@
 #include <node/mining_types.h>
 #include <policy/feerate.h>
 #include <policy/policy.h>
+#ifndef ENABLE_POCX
 #include <pow.h>
+#endif
 #include <primitives/block.h>
 #include <primitives/transaction.h>
 #include <script/script.h>
@@ -45,6 +47,9 @@
 #include <versionbits.h>
 
 #include <algorithm>
+#ifdef ENABLE_POCX
+#include <array>
+#endif
 #include <compare>
 #include <condition_variable>
 #include <cstddef>

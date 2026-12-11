@@ -11,6 +11,7 @@
 #include <crypto/hex_base.h>
 
 #include <cstddef>
+#include <span>
 #include <string_view>
 
 namespace {

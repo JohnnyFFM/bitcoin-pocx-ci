@@ -29,7 +29,9 @@
 #include <interfaces/types.h>
 #include <kernel/coinstats.h>
 #ifdef ENABLE_POCX
+#include <addresstype.h>
 #include <key_io.h>
+#include <pubkey.h>
 #endif
 #include <logging/timer.h>
 #include <net.h>
@@ -40,7 +42,6 @@
 #include <node/warnings.h>
 #ifdef ENABLE_POCX
 #include <pocx/consensus/params.h>
-#include <pocx/consensus/proof.h>
 #include <pocx/algorithms/time_bending.h>
 #endif
 #include <policy/feerate.h>

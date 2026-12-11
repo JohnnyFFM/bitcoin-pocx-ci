@@ -4,8 +4,10 @@
 
 #include <rpc/util.h>
 
+#ifndef ENABLE_POCX
 #include <arith_uint256.h>
 #include <chain.h>
+#endif
 #include <common/args.h>
 #include <common/messages.h>
 #include <common/types.h>
@@ -14,7 +16,9 @@
 #include <crypto/hex_base.h>
 #include <node/types.h>
 #include <outputtype.h>
+#ifndef ENABLE_POCX
 #include <pow.h>
+#endif
 #include <script/descriptor.h>
 #include <script/signingprovider.h>
 #include <script/solver.h>

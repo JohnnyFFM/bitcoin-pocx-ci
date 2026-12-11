@@ -970,12 +970,17 @@ void chainman_mainnet_validation_test(TestDirectory& test_directory)
 
 BOOST_AUTO_TEST_CASE(btck_check_block_context_free)
 {
+    // Native header: version, previous hash, merkle root, time, height, generation
+    // signature, base target, proof, public key and a trailing 65-byte signature.
+    constexpr size_t HEADER_SIZE{286};
     constexpr size_t MERKLE_ROOT_OFFSET{4 + 32};
-    constexpr size_t NBITS_OFFSET{4 + 32 + 32 + 4};
-    constexpr size_t COINBASE_PREVOUT_N_OFFSET{4 + 32 + 32 + 4 + 4 + 4 + 1 + 4 + 1 + 32};
+    constexpr size_t SIGNATURE_LAST_BYTE_OFFSET{HEADER_SIZE - 1};
+    // Transaction count, version, input count and previous-output hash of the
+    // single non-witness coinbase follow the header.
+    constexpr size_t COINBASE_PREVOUT_N_OFFSET{HEADER_SIZE + 1 + 4 + 1 + 32};
 
-    // Mainnet block 1
-    auto raw_block = hex_string_to_byte_vec("010000006fe28c0ab6f1b372c1a6a246ae63f74f931e8365e15a089c68d6190000000000982051fd1e4ba744bbbe680e1fee14677ba1a3c3540bf7b1cdb606e857233e0e61bc6649ffff001d01e362990101000000010000000000000000000000000000000000000000000000000000000000000000ffffffff0704ffff001d0104ffffffff0100f2052a0100000043410496b538e853519c726a2c91e61ec11600ae1390813a627c66fb8be7947be63c52da7589379515d4e0a604f8141781e62294721166bf621e73a82cbf2342c858eeac00000000");
+    // The real-proof PoCX mainnet block at height 1.
+    auto raw_block = hex_string_to_byte_vec(MAINNET_BLOCK_DATA);
 
     // Context-free block checks still need consensus params for the optional
     // proof-of-work validation path.
@@ -1002,8 +1007,10 @@ BOOST_AUTO_TEST_CASE(btck_check_block_context_free)
     BOOST_CHECK(bad_merkle_block.Check(consensus_params, BlockCheckFlags::BASE, state));
     BOOST_CHECK(state.GetValidationMode() == ValidationMode::VALID);
 
+    // The PoW flag selects the native header proof checks: block signature and
+    // compression bounds. Corrupt the signature.
     auto bad_pow_block_data = raw_block;
-    bad_pow_block_data[NBITS_OFFSET + 3] = std::byte{0x1c};
+    bad_pow_block_data[SIGNATURE_LAST_BYTE_OFFSET] ^= std::byte{0x01};
     Block bad_pow_block{bad_pow_block_data};
 
     BOOST_CHECK(!bad_pow_block.Check(consensus_params, BlockCheckFlags::POW, state));
@@ -1259,15 +1266,15 @@ BOOST_AUTO_TEST_CASE(btck_chainman_regtest_tests)
     // Validate coin properties
     TransactionOutputView output = coin.GetOutput();
     uint32_t coin_height = coin.GetConfirmationHeight();
-    BOOST_CHECK_EQUAL(coin_height, 143);
-    BOOST_CHECK_EQUAL(output.Amount(), 3949990974);
+    BOOST_CHECK_EQUAL(coin_height, 205);
+    BOOST_CHECK_EQUAL(output.Amount(), 100000000);
 
     // Test script pubkey serialization
     auto script_pubkey = output.GetScriptPubkey();
     auto script_pubkey_bytes{script_pubkey.ToBytes()};
-    BOOST_CHECK_EQUAL(script_pubkey_bytes.size(), 34);
+    BOOST_CHECK_EQUAL(script_pubkey_bytes.size(), 22);
     auto round_trip_script_pubkey{ScriptPubkey(script_pubkey_bytes)};
-    BOOST_CHECK_EQUAL(round_trip_script_pubkey.ToBytes().size(), 34);
+    BOOST_CHECK_EQUAL(round_trip_script_pubkey.ToBytes().size(), 22);
 
     for (const auto tx_spent_outputs : block_spent_outputs.TxsSpentOutputs()) {
         for (const auto coins : tx_spent_outputs.Coins()) {

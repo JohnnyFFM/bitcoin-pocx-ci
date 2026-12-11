@@ -9,10 +9,14 @@
 #include <rpc/register.h> // IWYU pragma: associated
 
 #include <addresstype.h>
+#ifndef ENABLE_POCX
 #include <arith_uint256.h>
+#endif
 #include <chain.h>
 #include <chainparams.h>
+#ifndef ENABLE_POCX
 #include <chainparamsbase.h>
+#endif
 #include <consensus/amount.h>
 #include <consensus/consensus.h>
 #include <consensus/merkle.h>
@@ -25,17 +29,27 @@
 #include <net.h>
 #include <netbase.h>
 #include <node/blockstorage.h>
+#ifndef ENABLE_POCX
 #include <node/context.h>
+#endif
 #include <node/miner.h>
+#ifndef ENABLE_POCX
 #include <node/mining_args.h>
+#endif
 #include <node/mining_types.h>
+#ifndef ENABLE_POCX
 #include <node/warnings.h>
+#endif
 #include <policy/feerate.h>
 #include <policy/policy.h>
+#ifndef ENABLE_POCX
 #include <pow.h>
+#endif
 #include <primitives/block.h>
 #include <primitives/transaction.h>
+#ifndef ENABLE_POCX
 #include <rpc/blockchain.h>
+#endif
 #include <rpc/mining.h>
 #include <rpc/protocol.h>
 #include <rpc/request.h>
@@ -62,24 +76,22 @@
 #include <validationinterface.h>
 #include <versionbits.h>
 
+#ifndef ENABLE_POCX
 #include <algorithm>
+#endif
 #include <cstddef>
 #include <cstdint>
 
 #ifdef ENABLE_POCX
 #include <pocx/rpc/mining.h>
-#include <pocx/consensus/difficulty.h>
 #include <pocx/mining/block_context.h>
 #include <pocx/mining/block_signing.h>
-#include <pocx/consensus/params.h>
 #include <pocx/regtest/forging.h>
-#include <key.h>
-#include <pubkey.h>
-#include <hash.h>
-#include <coins.h>
 #endif
 #include <functional>
+#ifndef ENABLE_POCX
 #include <limits>
+#endif
 #include <map>
 #include <memory>
 #include <optional>
@@ -90,6 +102,12 @@
 #include <utility>
 #include <vector>
 
+#ifdef ENABLE_POCX
+namespace node {
+struct NodeContext;
+} // namespace node
+
+#endif
 using interfaces::BlockRef;
 using interfaces::BlockTemplate;
 using interfaces::Mining;

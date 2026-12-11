@@ -32,7 +32,9 @@
 enum class OutputType;
 struct FlatSigningProvider;
 struct bilingual_str;
+#ifndef ENABLE_POCX
 class CBlockIndex;
+#endif
 
 namespace common {
 enum class PSBTError;

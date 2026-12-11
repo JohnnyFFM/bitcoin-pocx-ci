@@ -9,16 +9,20 @@
 
 class AddrMan;
 class ArgsManager;
+#ifndef ENABLE_POCX
 class CBlockIndex;
+#endif
 class FeeRateEstimatorManager;
 class CConnman;
 class CTxMemPool;
 class ChainstateManager;
 class PeerManager;
 class BanMan;
+#ifndef ENABLE_POCX
 namespace Consensus {
 struct Params;
 } // namespace Consensus
+#endif
 
 namespace node {
 struct NodeContext;

@@ -5,14 +5,14 @@
 #ifndef BITCOIN_POCX_CONSENSUS_DIFFICULTY_H
 #define BITCOIN_POCX_CONSENSUS_DIFFICULTY_H
 
-#include <primitives/block.h>
+#include <primitives/block.h> // IWYU pragma: keep
 #include <uint256.h>
-#include <consensus/params.h>
+#include <consensus/params.h> // IWYU pragma: keep
 #include <array>
 #include <cstdint>
 
 class CBlockIndex;
-class CScript;
+class CScript; // IWYU pragma: keep
 
 namespace pocx {
 namespace consensus {

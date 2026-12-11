@@ -4,24 +4,32 @@
 
 #include <rpc/server_util.h>
 
+#ifndef ENABLE_POCX
 #include <chain.h>
+#endif
 #include <node/context.h>
+#ifndef ENABLE_POCX
 #include <node/miner.h>
 #include <pow.h>
 #include <primitives/block.h>
+#endif
 #include <rpc/protocol.h>
 #include <rpc/request.h>
+#ifndef ENABLE_POCX
 #include <uint256.h>
+#endif
 #include <util/any.h>
 
 #include <any>
 #include <memory>
 #include <string>
 
+#ifndef ENABLE_POCX
 namespace Consensus {
 struct Params;
 } // namespace Consensus
 
+#endif
 using node::NodeContext;
 #ifndef ENABLE_POCX
 using node::UpdateTime;

@@ -21,7 +21,9 @@
 #ifdef ENABLE_POCX
 #include <span.h>
 #endif
+#ifndef ENABLE_POCX
 #include <script/verify_flags.h>
+#endif
 #include <uint256.h>
 #include <util/chaintype.h>
 #include <util/log.h>
@@ -43,7 +45,6 @@
 #include <pocx/consensus/params.h>
 #include <pocx/pocx_seeds.h>
 
-#include <initializer_list>
 #include <string_view>
 #endif
 
