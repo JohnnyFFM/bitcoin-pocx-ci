@@ -142,14 +142,13 @@ static RPCMethod get_assignment()
                 result.pushKV("has_assignment", true);
 
                 ForgingState currentState = assignment->GetStateAtHeight(height);
-                std::string state_str;
+                std::string state_str{"UNKNOWN"};
                 switch (currentState) {
                     case ForgingState::UNASSIGNED: state_str = "UNASSIGNED"; break;
                     case ForgingState::ASSIGNING: state_str = "ASSIGNING"; break;
                     case ForgingState::ASSIGNED: state_str = "ASSIGNED"; break;
                     case ForgingState::REVOKING: state_str = "REVOKING"; break;
                     case ForgingState::REVOKED: state_str = "REVOKED"; break;
-                    default: state_str = "UNKNOWN"; break;
                 }
                 result.pushKV("state", state_str);
 

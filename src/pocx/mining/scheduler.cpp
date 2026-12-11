@@ -421,7 +421,7 @@ bool PoCXScheduler::ForgeBlock(bool defensive) {
     std::vector<CTxOut> coinbase_outputs = m_current_forging->coinbase_outputs;
 
     // Get node context
-    ::node::NodeContext* context = m_mining->context();
+    const ::node::NodeContext* context = m_mining->context();
     if (!context) {
         LogInfo("PoCX: [Scheduler] No node context available\n");
         return false;
@@ -498,7 +498,7 @@ bool PoCXScheduler::ForgeBlock(bool defensive) {
 
 bool PoCXScheduler::SubmitForgedBlock(const CBlock& block)
 {
-    ::node::NodeContext* context = m_mining->context();
+    const ::node::NodeContext* context = m_mining->context();
     if (!context || !context->chainman) {
         LogInfo("PoCX: [Scheduler] Failed to get chainstate manager for block submission\n");
         return false;

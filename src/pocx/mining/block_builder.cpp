@@ -122,7 +122,7 @@ std::unique_ptr<CBlock> PoCXBlockBuilder::BuildBlock(
     uint64_t nonce,
     uint64_t quality,
     uint32_t compression,
-    node::NodeContext* context,
+    const node::NodeContext* context,
     const std::vector<CTxOut>& coinbase_outputs
 ) {
     // Parse account ID

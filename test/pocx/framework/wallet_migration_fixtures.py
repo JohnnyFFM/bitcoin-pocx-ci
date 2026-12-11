@@ -72,7 +72,7 @@ def wallet_rpc_parameters(method, args, kwargs):
         if name in kwargs:
             kwargs[name] = transform(kwargs[name])
 
-    address = lambda value: rpc_address(value, 'bcrt')
+    address = lambda value: rpc_address(value, 'bcrt')  # noqa: E731
 
     def outputs(value):
         if isinstance(value, list):

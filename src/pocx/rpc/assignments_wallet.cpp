@@ -3,6 +3,7 @@
 // file COPYING or http://www.opensource.org/licenses/mit-license.php.
 
 #include <pocx/rpc/assignments_wallet.h>
+#include <coins.h>
 #include <wallet/rpc/util.h>
 #include <pocx/assignments/transactions.h>
 #include <wallet/coincontrol.h>

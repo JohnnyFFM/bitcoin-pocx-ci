@@ -21,7 +21,7 @@ class AssignmentBlockConflictsTest(BitcoinTestFramework):
 
     def run_test(self):
         node = self.nodes[0]
-        address = lambda: node.getnewaddress('', 'bech32')
+        address = lambda: node.getnewaddress('', 'bech32')  # noqa: E731
         mining = address()
 
         def mine(count):

@@ -129,8 +129,8 @@ inline const char* ForgingStateToString(ForgingState state) {
         case ForgingState::ASSIGNED: return "ASSIGNED";
         case ForgingState::REVOKING: return "REVOKING";
         case ForgingState::REVOKED: return "REVOKED";
-        default: return "UNKNOWN";
     }
+    return "UNKNOWN";
 }
 
 /**

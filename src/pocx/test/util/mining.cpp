@@ -25,7 +25,6 @@
 #include <versionbits.h>
 
 #ifdef ENABLE_POCX
-#include <chain.h>
 #include <hash.h>
 #include <pocx/consensus/difficulty.h>
 #include <pocx/consensus/params.h>

@@ -73,7 +73,7 @@ static void WalletTxToJSON(const CWallet& wallet, const CWalletTx& wtx, UniValue
     }
 
 #ifdef ENABLE_POCX
-    for (const CTxOut& output : wtx.tx->vout) {
+    for (const CTxOut& output : wtx.GetTx()->vout) {
         if (pocx::assignments::IsAssignmentOpReturn(output)) {
             entry.pushKV("pocx_type", "assignment");
             break;
