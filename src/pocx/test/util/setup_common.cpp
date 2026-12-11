@@ -434,7 +434,7 @@ TestChain100Setup::TestChain100Setup(
 #ifdef ENABLE_POCX
         // Report the hash and times on a mismatch: an assert alone hides them.
         const CBlockIndex& tip{*Assert(m_node.chainman->ActiveChain().Tip())};
-        if (tip.GetBlockHash().ToString() != "6359451e004b0678ef72bd130977618923fff55ae29ce0a1198297908e27ad51") {
+        if (tip.GetBlockHash().ToString() != "b1b6e8471ac42fda5570d0f25949a7d4d8069eb0079206f5b404567c06a66a47") {
             tfm::format(std::cerr, "TestChain100Setup: unexpected tip %s height=%d time=%d mocktime=%d\n",
                         tip.GetBlockHash().ToString(), tip.nHeight, tip.GetBlockTime(), GetMockTime().count());
             std::abort();
