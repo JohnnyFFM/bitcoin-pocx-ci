@@ -19,10 +19,22 @@ function(setup_split_debug_script)
 endfunction()
 
 function(add_windows_deploy_target)
+  if(ENABLE_POCX)
+    # PoCX: the same recipe with the PoCX unit test binary and installer name.
+    set(POCX_BUILD "1")
+    set(WINDOWS_INSTALLER_TARNAME "btcx")
+    set(WINDOWS_INSTALLER_TEST_NAME "test_pocx")
+    set(WINDOWS_INSTALLER_BASENAME "bitcoin-pocx-win64-setup")
+  else()
+    set(POCX_BUILD "0")
+    set(WINDOWS_INSTALLER_TARNAME "bitcoin")
+    set(WINDOWS_INSTALLER_TEST_NAME "test_bitcoin")
+    set(WINDOWS_INSTALLER_BASENAME "bitcoin-win64-setup")
+  endif()
   configure_file(${PROJECT_SOURCE_DIR}/cmake/script/GenerateWindowsInstaller.cmake.in ${PROJECT_BINARY_DIR}/GenerateWindowsInstaller.cmake USE_SOURCE_PERMISSIONS @ONLY)
-  if(MINGW AND TARGET bitcoin AND TARGET bitcoin-qt AND TARGET bitcoind AND TARGET bitcoin-cli AND TARGET bitcoin-tx AND TARGET bitcoin-wallet AND TARGET bitcoin-util AND TARGET test_bitcoin)
+  if(MINGW AND TARGET bitcoin AND TARGET bitcoin-qt AND TARGET bitcoind AND TARGET bitcoin-cli AND TARGET bitcoin-tx AND TARGET bitcoin-wallet AND TARGET bitcoin-util AND TARGET ${WINDOWS_INSTALLER_TEST_NAME})
     add_custom_command(
-      OUTPUT ${PROJECT_BINARY_DIR}/bitcoin-win64-setup.exe
+      OUTPUT ${PROJECT_BINARY_DIR}/${WINDOWS_INSTALLER_BASENAME}.exe
       WORKING_DIRECTORY ${PROJECT_BINARY_DIR}
       COMMAND ${CMAKE_COMMAND} -E make_directory release
       COMMAND ${CMAKE_STRIP} $<TARGET_FILE:bitcoin> -o release/$<TARGET_FILE_NAME:bitcoin>
@@ -32,10 +44,10 @@ function(add_windows_deploy_target)
       COMMAND ${CMAKE_STRIP} $<TARGET_FILE:bitcoin-tx> -o release/$<TARGET_FILE_NAME:bitcoin-tx>
       COMMAND ${CMAKE_STRIP} $<TARGET_FILE:bitcoin-wallet> -o release/$<TARGET_FILE_NAME:bitcoin-wallet>
       COMMAND ${CMAKE_STRIP} $<TARGET_FILE:bitcoin-util> -o release/$<TARGET_FILE_NAME:bitcoin-util>
-      COMMAND ${CMAKE_STRIP} $<TARGET_FILE:test_bitcoin> -o release/$<TARGET_FILE_NAME:test_bitcoin>
+      COMMAND ${CMAKE_STRIP} $<TARGET_FILE:${WINDOWS_INSTALLER_TEST_NAME}> -o release/$<TARGET_FILE_NAME:${WINDOWS_INSTALLER_TEST_NAME}>
       COMMAND ${CMAKE_COMMAND} -D BIN_DIR=release -D LIBEXEC_DIR=release -P GenerateWindowsInstaller.cmake
     )
-    add_custom_target(deploy DEPENDS ${PROJECT_BINARY_DIR}/bitcoin-win64-setup.exe)
+    add_custom_target(deploy DEPENDS ${PROJECT_BINARY_DIR}/${WINDOWS_INSTALLER_BASENAME}.exe)
   endif()
 endfunction()
 
