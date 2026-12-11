@@ -50,7 +50,7 @@ target_sources(test_pocx PRIVATE "${output}")
 target_include_directories(test_pocx BEFORE PRIVATE "${CMAKE_CURRENT_BINARY_DIR}/..")
 
 # Register every Boost suite as its own CTest test, as src/test/CMakeLists.txt does for test_bitcoin.
-foreach(source IN LISTS POCX_TEST_SOURCES)
+foreach(source IN LISTS POCX_TEST_SOURCES POCX_TEST_REGISTER_ONLY_SOURCES)
   file(READ "${source}" source_content)
   string(REGEX
     MATCHALL "(BOOST_FIXTURE_TEST_SUITE|BOOST_AUTO_TEST_SUITE)\\(([A-Za-z0-9_]+)"

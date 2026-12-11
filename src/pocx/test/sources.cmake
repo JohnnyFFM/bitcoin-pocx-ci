@@ -168,8 +168,11 @@ if(ENABLE_WALLET)
     ${PROJECT_SOURCE_DIR}/src/wallet/test/walletload_tests.cpp
   )
 endif()
+# Compiled into the bitcoin_ipc_test object library (src/ipc/CMakeLists.txt), which
+# test_pocx links; listed here only so its Boost suite is registered with CTest.
+set(POCX_TEST_REGISTER_ONLY_SOURCES)
 if(ENABLE_IPC)
-  list(APPEND POCX_TEST_SOURCES
+  list(APPEND POCX_TEST_REGISTER_ONLY_SOURCES
     ${PROJECT_SOURCE_DIR}/src/ipc/test/ipc_tests.cpp
   )
 endif()

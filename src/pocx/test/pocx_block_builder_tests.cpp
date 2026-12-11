@@ -20,7 +20,7 @@ public:
     std::vector<int64_t> getTxSigops() override { return {}; }
     node::CoinbaseTx getCoinbaseTx() override { throw std::logic_error("unused"); }
     std::vector<uint256> getCoinbaseMerklePath() override { throw std::logic_error("unused"); }
-    bool submitSolution(uint32_t, uint32_t, uint32_t, CTransactionRef) override { throw std::logic_error("unused"); }
+    bool submitSolution(uint32_t, uint32_t, uint32_t, CTransactionRef, std::string&, std::string&) override { throw std::logic_error("unused"); }
     std::unique_ptr<interfaces::BlockTemplate> waitNext(node::BlockWaitOptions) override { throw std::logic_error("unused"); }
     void interruptWait() override { throw std::logic_error("unused"); }
 };
@@ -41,6 +41,9 @@ public:
     }
     void interrupt() override { throw std::logic_error("unused"); }
     bool checkBlock(const CBlock&, const node::BlockCheckOptions&, std::string&, std::string&) override { throw std::logic_error("unused"); }
+    bool submitBlock(const CBlock&, std::string&, std::string&) override { throw std::logic_error("unused"); }
+    std::vector<CTransactionRef> getTransactionsByTxID(const std::vector<Txid>&) override { throw std::logic_error("unused"); }
+    std::vector<CTransactionRef> getTransactionsByWitnessID(const std::vector<Wtxid>&) override { throw std::logic_error("unused"); }
 };
 }
 
