@@ -28,28 +28,4 @@ if [ "$(uname)" = "Darwin" ]; then
   export BITCOIN_CONFIG="${BITCOIN_CONFIG} -Wno-error=non-target-directive"
 fi
 
-# WIP while porting to v32, remove before release: run every unit and functional
-# test instead of stopping at the first failure, so one CI run reports them all.
-# The job still fails when any test failed.
-POCX_CI_KEEP_GOING=1
-if [ "${1:-}" != "bitcoin" ] && [ "${POCX_CI_KEEP_GOING}" = "1" ]; then
-  keep_going_script="$(mktemp)"
-  unit_failed_marker="$(mktemp -u)"
-  sed -e '/^    --stop-on-failure [\]$/d' \
-      -e 's/^    --quiet [\]$/    --quiet/' \
-      -e '/^    --failfast$/d' \
-      -e "s|^    --timeout [$](( TEST_RUNNER_TIMEOUT_FACTOR [*] 60 ))\$|& \|\| touch '${unit_failed_marker}'|" \
-      "${BASE_ROOT_DIR}/ci/test/03_test_script.sh" > "${keep_going_script}"
-  if grep -q -e '--stop-on-failure' -e '--failfast' "${keep_going_script}" || ! grep -q -F "|| touch '${unit_failed_marker}'" "${keep_going_script}"; then
-    echo "The keep-going edit of 03_test_script.sh did not apply."
-    exit 1
-  fi
-  bash "${keep_going_script}"
-  if [ -e "${unit_failed_marker}" ]; then
-    echo "Unit tests failed, see above."
-    exit 1
-  fi
-  exit 0
-fi
-
 exec "${BASE_ROOT_DIR}/ci/test/03_test_script.sh"
