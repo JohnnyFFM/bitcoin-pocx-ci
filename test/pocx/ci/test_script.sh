@@ -40,7 +40,7 @@ if [ "${1:-}" != "bitcoin" ] && [ "${POCX_CI_KEEP_GOING}" = "1" ]; then
       -e '/^    --failfast$/d' \
       -e "s|^    --timeout [$](( TEST_RUNNER_TIMEOUT_FACTOR [*] 60 ))\$|& \|\| touch '${unit_failed_marker}'|" \
       "${BASE_ROOT_DIR}/ci/test/03_test_script.sh" > "${keep_going_script}"
-  if [ "$(diff "${BASE_ROOT_DIR}/ci/test/03_test_script.sh" "${keep_going_script}" | grep -c '^[<>]')" != "6" ]; then
+  if grep -q -e '--stop-on-failure' -e '--failfast' "${keep_going_script}" || ! grep -q -F "|| touch '${unit_failed_marker}'" "${keep_going_script}"; then
     echo "The keep-going edit of 03_test_script.sh did not apply."
     exit 1
   fi
