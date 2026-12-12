@@ -39,7 +39,8 @@ class AssignmentVerifychainTest(BitcoinTestFramework):
         def verify(depth):
             tip = node.getbestblockhash()
             with node.assert_debug_log([f'Verifying last {depth} blocks at level 4',
-                                        f'No coin database inconsistencies in last {depth} blocks']):
+                                        f'Verification: checked last {depth} blocks at level 4',
+                                        'Verification: no coin database inconsistencies']):
                 assert_equal(node.verifychain(4, depth), True)
             assert_equal(node.getbestblockhash(), tip)
 

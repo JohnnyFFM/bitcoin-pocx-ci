@@ -143,8 +143,8 @@
       "txs": 1,
       "utxo_increase": 2,
       "utxo_increase_actual": 1,
-      "utxo_size_inc": 160,
-      "utxo_size_inc_actual": 72
+      "utxo_size_inc": 158,
+      "utxo_size_inc_actual": 71
     },
     {
       "avgfee": 2820,
@@ -182,8 +182,8 @@
       "txs": 2,
       "utxo_increase": 3,
       "utxo_increase_actual": 2,
-      "utxo_size_inc": 232,
-      "utxo_size_inc_actual": 144
+      "utxo_size_inc": 229,
+      "utxo_size_inc_actual": 142
     },
     {
       "avgfee": 22035,
@@ -221,8 +221,8 @@
       "txs": 5,
       "utxo_increase": 6,
       "utxo_increase_actual": 4,
-      "utxo_size_inc": 441,
-      "utxo_size_inc_actual": 300
+      "utxo_size_inc": 435,
+      "utxo_size_inc_actual": 296
     }
   ]
 }

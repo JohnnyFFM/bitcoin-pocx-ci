@@ -899,10 +899,10 @@ class PSBTTest(BitcoinTestFramework):
         expected_high_fee = Decimal('0.055') - (148 - 68) * Decimal('0.0001')
         res1 = self.nodes[1].walletcreatefundedpsbt(inputs, outputs, 0, {"fee_rate": 10000, "add_inputs": True})
         funded = self.nodes[1].decodepsbt(res1['psbt'])
-        assert_equal(len(funded['tx']['vin']), 4)
+        assert_equal(len(funded['inputs']), 4)
         selected = {(item['txid'], item['vout']) for item in inputs}
-        extra_index = next(i for i, item in enumerate(funded['tx']['vin'])
-                           if (item['txid'], item['vout']) not in selected)
+        extra_index = next(i for i, item in enumerate(funded['inputs'])
+                           if (item['previous_txid'], item['previous_vout']) not in selected)
         extra_script = funded['inputs'][extra_index]['witness_utxo']['scriptPubKey']['hex']
         assert extra_script.startswith('0014') and len(extra_script) == 44
         assert_approx(res1["fee"], expected_high_fee, 0.005)

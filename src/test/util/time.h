@@ -72,8 +72,21 @@ public:
     void set(std::chrono::seconds t) { set(NodeSeconds{t}); }
 
     /// Change mocktime by the given duration delta.
+#ifdef ENABLE_POCX
+    // Regtest forging moves the global mocktime to each block's forgeable time
+    // without going through this object, so apply the delta to the current mocktime.
+    void operator+=(std::chrono::seconds d) { Resync(); set(m_t += d); }
+    void operator-=(std::chrono::seconds d) { Resync(); set(m_t -= d); }
+
+private:
+    void Resync()
+    {
+        if (const auto now{GetMockTime()}; now.count() != 0) m_t = NodeSeconds{now};
+    }
+#else
     void operator+=(std::chrono::seconds d) { set(m_t += d); }
     void operator-=(std::chrono::seconds d) { set(m_t -= d); }
+#endif
 };
 
 #endif // BITCOIN_TEST_UTIL_TIME_H

@@ -68,7 +68,7 @@ class DumptxoutsetTest(BitcoinTestFramework):
         # Blockhash should be deterministic based on mocked time.
         assert_equal(
             out['base_hash'],
-            'c9a43ca616f259b7e223f02508ce40aa65c5dfc910f381dccafd3a942412d685')
+            '4e497b46747680a13d4303e214b96dc8007e2465f79893bea2a43e9b7841ce12')
 
         # UTXO snapshot hash should be deterministic based on mocked time.
         assert_equal(

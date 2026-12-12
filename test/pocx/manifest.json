@@ -8,6 +8,12 @@
     "test_framework/util.py": "framework/util.py"
   },
   "tests": {
+    "wallet_exported_watchonly.py": "functional/wallet_exported_watchonly.py",
+    "wallet_deprecated_rbf.py": "functional/wallet_deprecated_rbf.py",
+    "rpc_signer.py": "functional/rpc_signer.py",
+    "rpc_openrpc.py": "functional/rpc_openrpc.py",
+    "feature_utxo_abort_on_error.py": "functional/feature_utxo_abort_on_error.py",
+    "p2p_compactblocks_blocksonly.py": "functional/p2p_compactblocks_blocksonly.py",
     "feature_pocx_assignment_lifecycle.py": "functional/feature_pocx_assignment_lifecycle.py",
     "feature_pocx_mining.py": "functional/feature_pocx_mining.py",
     "wallet_pocx_type.py": "functional/wallet_pocx_type.py",
@@ -224,7 +230,6 @@
     "mempool_dust.py",
     "mempool_expiry.py",
     "mempool_sigoplimit.py",
-    "p2p_compactblocks_blocksonly.py",
     "p2p_getdata.py",
     "p2p_v2_misbehaving.py",
     "p2p_message_capture.py",
@@ -268,7 +273,6 @@
     "rpc_misc.py",
     "rpc_named_arguments.py",
     "rpc_orphans.py",
-    "rpc_signer.py",
     "rpc_signmessagewithprivkey.py",
     "rpc_txoutproof.py",
     "rpc_users.py",
@@ -301,8 +305,6 @@
     "tool_bench_sanity_check.py",
     "p2p_private_broadcast_cap.py",
     "feature_torcontrol.py",
-    "feature_txindex_compatibility.py",
-    "feature_utxo_abort_on_error.py",
     "interface_gui.py",
     "interface_ipc_cli.py",
     "p2p_bip434_feature.py",
@@ -310,11 +312,7 @@
     "p2p_private_broadcast_completion.py",
     "p2p_tx_relay_rate_limit.py",
     "rpc_echo_payload.py",
-    "rpc_openrpc.py",
-    "wallet_ancient_migration.py",
-    "wallet_deprecated_rbf.py",
-    "wallet_derivehdkey.py",
-    "wallet_exported_watchonly.py"
+    "wallet_derivehdkey.py"
   ],
   "framework_copies": {
     "test_framework/bitcoin_test_node.py": "test_framework/test_node.py",
@@ -418,6 +416,8 @@
     "data/rpc_getblockstats.json": "data/rpc_getblockstats.json"
   },
   "excluded_tests": {
+    "feature_txindex_compatibility.py": "Entire script starts the new node on a block and index directory copied from a Bitcoin Core v28.2 node. A PoCX node cannot load Bitcoin block files, and no earlier PoCX release is among the downloadable previous releases. Reading legacy-format entries and upgrading the legacy locator stay covered by the unit cases txindex_legacy_fallback and txindex_locator_upgrade; an upgrade of a real v31 PoCX datadir with -txindex is not covered by CI. Excluded during the v32 port, pending review.",
+    "wallet_ancient_migration.py": "Entire script has v0.14.3 Bitcoin nodes mine a Bitcoin regtest chain to their own legacy addresses and replays those proof-of-work blocks into the new node with submitblock. A PoCX node cannot accept them, and v0.14.3 cannot follow a native chain. Legacy wallet migration itself is chain-independent and stays covered by the owned wallet_migration.py and wallet_backwards_compatibility.py; the pre-0.15 non-HD and single-chain HD wallet layouts are not covered. Excluded during the v32 port, pending review.",
     "mining_mainnet.py": "Entire script exercises Bitcoin-only nonce preimages and compact nBits/target difficulty1-to4 retarget at heights2015/2016 using data/mainnet_alt.json. PoCX replaces the SHA256 PoW algorithm and Bitcoin2016block retarget with storage-proof base-target adjustment, so these exact PoW vectors and expected fields are inapplicable. No generic mining/GBT/block-validation assertions occur in this script; mixed mining_basic.py remains required. Native consensus difficulty is covered by the separately completed unit package, while native proof/forging functional cases remain required."
   },
   "dynamic_tests": {

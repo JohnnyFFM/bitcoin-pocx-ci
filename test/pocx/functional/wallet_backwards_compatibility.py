@@ -332,9 +332,10 @@ class BackwardsCompatibilityTest(BitcoinTestFramework):
         # release updating the tx record must not drop them.
         self.log.info("Test that witness variants survive a downgrade that rewrites the tx record")
 
-        # Earlier tests may have restarted node_master or dropped its peers
+        # Earlier tests may have restarted node_master or dropped its peers.
+        # The old release follows the mirrored Bitcoin chain and is never
+        # connected to the native nodes.
         self.connect_nodes(node_miner.index, node_master.index)
-        self.connect_nodes(node_master.index, node_old.index)
         self.sync_blocks([node_miner, node_master, node_old])
 
         wallet_name = "altwit_downgrade"
@@ -372,6 +373,11 @@ class BackwardsCompatibilityTest(BitcoinTestFramework):
         txid = node_master.sendrawtransaction(script_path_tx)
         wallet.syncwithvalidationinterfacequeue()
         block_hash = self.generateblock(node_master, node_miner.getnewaddress(), [key_path_tx], sync_fun=self.no_op)["hash"]
+        # Relay the native block within its group, then mirror it for the old release.
+        BitcoinTestFramework.sync_blocks(self, [node_miner, node_master])
+        self.mirror_native_blocks([block_hash])
+        mirrored_block_hash = node_old.getbestblockhash()
+        assert_equal(self.wallet_block_map[mirrored_block_hash], block_hash)
         self.sync_blocks([node_miner, node_master, node_old])
         wallet.syncwithvalidationinterfacequeue()
         assert_equal(wallet.gettransaction(txid)["alternate_wtxids"], [script_path_wtxid])
@@ -381,16 +387,18 @@ class BackwardsCompatibilityTest(BitcoinTestFramework):
         # record by disconnecting the block that confirmed the canonical tx.
         old_dir = node_old.wallets_path / wallet_name
         shutil.copytree(node_master.wallets_path / wallet_name, old_dir)
+        self.rebase_fixture(old_dir / "wallet.dat", to_bitcoin=True)
         node_old.loadwallet(wallet_name)
         old_wallet = node_old.get_wallet_rpc(wallet_name)
         assert_equal(old_wallet.gettransaction(txid)["hex"], key_path_tx)
-        old_wallet.invalidateblock(block_hash)
+        old_wallet.invalidateblock(mirrored_block_hash)
         old_wallet.syncwithvalidationinterfacequeue()
         old_wallet.unloadwallet()
 
         # Re-open on master: the alternate must still be there
         self.cleanup_folder(node_master.wallets_path / wallet_name)
         shutil.copytree(old_dir, node_master.wallets_path / wallet_name)
+        self.rebase_fixture(node_master.wallets_path / wallet_name / "wallet.dat")
         node_master.loadwallet(wallet_name)
         wallet = node_master.get_wallet_rpc(wallet_name)
         assert_equal(wallet.gettransaction(txid)["alternate_wtxids"], [script_path_wtxid])

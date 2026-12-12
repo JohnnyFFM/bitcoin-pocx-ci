@@ -913,13 +913,13 @@ public:
             {   // For use by unit tests
                 .height = 110,
 #ifdef ENABLE_POCX
-                .hash_serialized = AssumeutxoHash{uint256{"c83019854ce2c7f30e8fd3a6e542a109e53229c410b0b8ade7d122c7a4e71a2f"}},
+                .hash_serialized = AssumeutxoHash{uint256{"8194a168c40a466635e3c13f464aa6aa3df024e7076e157f64653a5e8becead2"}},
 #else
                 .hash_serialized = AssumeutxoHash{uint256{"86e9a1205b418b16dde3a18a78c730e30137e28466bda5dbf6b33ab8fc05447c"}},
 #endif
                 .m_chain_tx_count = 111,
 #ifdef ENABLE_POCX
-                .blockhash = uint256{"a8ff6154642f6a8abede59c67dfaaeffc0ae753e34827df51a0eed1697c27771"},
+                .blockhash = uint256{"9b38a819f128f9c16ef9894aa4cb63d97d02c6d0968532dde8fc00ff4a89d339"},
 #else
                 .blockhash = uint256{"135eec25a6fb277884e5824e7aa7d052c4868161c99a5122170b5266f86c273d"},
 #endif

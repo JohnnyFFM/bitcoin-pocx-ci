@@ -427,3 +427,10 @@ def create_pocx_branch(node, parent_hash, nblocks):
         assert_equal(node.getblockcount(), source_height)
         assert_equal(set(node.getrawmempool()), source_mempool)
         assert_equal(node.mocktime, source_clock)
+
+
+class TestFrameworkBlockTools(TestFrameworkBlockTools):  # noqa: F405
+    """Upstream's helper tests, without the one that builds a proof-of-work block."""
+
+    def test_create_block_prefers_explicit_height(self):
+        self.skipTest('create_block builds a proof-of-work block; native blocks come from create_pocx_block')

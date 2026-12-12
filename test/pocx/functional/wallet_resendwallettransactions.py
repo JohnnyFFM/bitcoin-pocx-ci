@@ -46,6 +46,12 @@ class ResendWalletTransactionsTest(BitcoinTestFramework):
         self.setup_pocx_live_clock_funding()
         self.disconnect_nodes(0, 1)
 
+    @staticmethod
+    def spendable_utxos(node):
+        # Each selected coin must fund a 1 coin payment plus its fee. The wallet
+        # also holds the 1 coin outputs of earlier rounds, in no fixed order.
+        return [utxo for utxo in node.listunspent() if utxo["amount"] > 2]
+
     def skip_test_if_missing_module(self):
         self.skip_if_no_wallet()
 
@@ -55,7 +61,7 @@ class ResendWalletTransactionsTest(BitcoinTestFramework):
         peer_first = node.add_p2p_connection(P2PTxInvStore())
 
         self.log.info("Create a new transaction and wait until it's broadcast")
-        parent_utxo, indep_utxo = node.listunspent()[:2]
+        parent_utxo, indep_utxo = self.spendable_utxos(node)[:2]
         addr = node.getnewaddress()
         txid = node.send(outputs=[{addr: 1}], inputs=[parent_utxo])["txid"]
 
@@ -142,7 +148,7 @@ class ResendWalletTransactionsTest(BitcoinTestFramework):
 
             # clear mempool
             self.generate(node, 1, sync_fun=self.no_op)
-            parent_utxo, indep_utxo = node.listunspent()[:2]
+            parent_utxo, indep_utxo = self.spendable_utxos(node)[:2]
             txid = node.send(outputs=[{addr: 1}], inputs=[parent_utxo])["txid"]
 
         self.log.info("Test rebroadcast of transactions received by others")

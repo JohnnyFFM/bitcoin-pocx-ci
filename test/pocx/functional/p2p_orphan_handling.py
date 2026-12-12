@@ -402,11 +402,16 @@ class OrphanHandlingTest(BitcoinTestFramework):
         peer.wait_for_parent_requests([parent["tx"].txid_int])
         assert_equal(node.getrawmempool(), [])
 
+        # Forge in the fixture's past, like generate_pocx_historical: a block at the
+        # scenario clock would leave no room for the later historical blocks.
+        scenario_clock = node.mocktime
+        node.setmocktime(node.getblockheader(node.getbestblockhash())['time'] + 1)
         self.generateblock(
             node,
             output=self.wallet.get_address(),
             transactions=[parent["hex"]],
         )
+        node.setmocktime(scenario_clock)
         self.wait_until(lambda: child["txid"] in node.getrawmempool())
         assert not tx_in_orphanage(node, child["tx"])
 

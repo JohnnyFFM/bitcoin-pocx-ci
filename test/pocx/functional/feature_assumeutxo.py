@@ -173,12 +173,12 @@ class AssumeutxoTest(BitcoinTestFramework):
                 end = first_coin_end if offset == 32 and content == b'\x02' else len(valid_snapshot_contents)
                 f.write(valid_snapshot_contents[(5 + 2 + 4 + 32 + 8 + offset + len(content)):end])
 
-            msg = custom_message if custom_message is not None else f"Bad snapshot content hash: expected d3f0f3f9c93f045aa6f34767a7b994bfd6d82dca5009a32698f39907572593d3, got {wrong_hash}."
+            msg = custom_message if custom_message is not None else f"Bad snapshot content hash: expected 7428fe4beb04ad302abfc944e0ba5e225360241d83d959348081664d9b7f7051, got {wrong_hash}."
             expected_error(msg)
 
     def test_headers_not_synced(self, valid_snapshot_path):
         for node in self.nodes[1:]:
-            msg = "Unable to load UTXO snapshot: The base block header (c2cd43d6651342138477e4e1b7239f657aeae309884099051e2f7d7922c6fb17) must appear in the headers chain. Make sure all headers are syncing, and call loadtxoutset again."
+            msg = "Unable to load UTXO snapshot: The base block header (f576108fa376031f8d3689483032405743dfc4e901fbd238131eef3f691c81a1) must appear in the headers chain. Make sure all headers are syncing, and call loadtxoutset again."
             assert_raises_rpc_error(-32603, msg, node.loadtxoutset, valid_snapshot_path)
 
     def test_invalid_chainstate_scenarios(self):
@@ -238,7 +238,7 @@ class AssumeutxoTest(BitcoinTestFramework):
             block_hash = node.getblockhash(height)
             node.invalidateblock(block_hash)
             assert_equal(node.getblockcount(), height - 1)
-            msg = "Unable to load UTXO snapshot: The base block header (c2cd43d6651342138477e4e1b7239f657aeae309884099051e2f7d7922c6fb17) is part of an invalid chain."
+            msg = "Unable to load UTXO snapshot: The base block header (f576108fa376031f8d3689483032405743dfc4e901fbd238131eef3f691c81a1) is part of an invalid chain."
             assert_raises_rpc_error(-32603, msg, node.loadtxoutset, dump_output_path)
             node.reconsiderblock(block_hash)
 
@@ -530,7 +530,7 @@ class AssumeutxoTest(BitcoinTestFramework):
         def check_dump_output(output):
             assert_equal(
                 output['txoutset_hash'],
-                "d3f0f3f9c93f045aa6f34767a7b994bfd6d82dca5009a32698f39907572593d3")
+                "7428fe4beb04ad302abfc944e0ba5e225360241d83d959348081664d9b7f7051")
             assert_equal(output["nchaintx"], blocks[SNAPSHOT_BASE_HEIGHT].chain_tx)
 
         check_dump_output(dump_output)

@@ -93,12 +93,12 @@ class FeatureIndexPruneTest(BitcoinTestFramework):
             # Predict only the BIP34 script length, then verify the resulting
             # boundary against actual mined bytes before using it for pruning.
             assert_equal(len(reference.vtx), 1)
-            assert_equal(reference.vtx[0].vin[0].scriptSig, CScript([tip_height, 0]))
+            assert_equal(reference.vtx[0].vin[0].scriptSig, CScript([tip_height]))
         for height in range(through + 1):
             if height <= tip_height:
                 record_size = 8 + len(bytes.fromhex(source.getblock(source.getblockhash(height), 0)))
             else:
-                reference.vtx[0].vin[0].scriptSig = CScript([height, 0])
+                reference.vtx[0].vin[0].scriptSig = CScript([height])
                 record_size = 8 + len(reference.serialize())
             normal = self.copied_funding_layout and height < 200
             limit = 128 * 1024 * 1024 if normal else max(65536, record_size + 1)

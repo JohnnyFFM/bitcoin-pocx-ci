@@ -8,8 +8,8 @@ import struct
 
 from test_framework.crypto.siphash import siphash256
 from test_framework.messages import (
-    BlockTransactions, CBlock, CInv, HeaderAndShortIDs, MSG_CMPCT_BLOCK,
-    msg_blocktxn, msg_cmpctblock, msg_getdata, msg_sendcmpct, msg_tx,
+    BlockTransactions, CBlock, CBlockHeader, CInv, HeaderAndShortIDs, MSG_CMPCT_BLOCK,
+    msg_blocktxn, msg_cmpctblock, msg_getdata, msg_headers, msg_sendcmpct, msg_tx,
 )
 from test_framework.p2p import P2PInterface, p2p_lock
 from test_framework.test_framework import BitcoinTestFramework
@@ -75,6 +75,12 @@ class PoCXCompactBlocksTest(BitcoinTestFramework):
         # must identify every missing non-coinbase slot before block acceptance.
         incoming = target.add_p2p_connection(P2PInterface())
         incoming.send_and_ping(msg_sendcmpct(announce=False, version=2))
+        # A compact block is only processed when requested or from a
+        # high-bandwidth peer: announce the header and wait for the request.
+        incoming.send_without_ping(msg_headers([CBlockHeader(block)]))
+        incoming.wait_for_getdata([block.hash_int])
+        with p2p_lock:
+            assert_equal(incoming.last_message['getdata'].inv, [CInv(MSG_CMPCT_BLOCK, block.hash_int)])
         encoded = HeaderAndShortIDs()
         encoded.initialize_from_block(block, nonce=0x123456789abcdef0, use_witness=True)
         incoming.send_without_ping(msg_cmpctblock(encoded.to_p2p()))
@@ -113,6 +119,8 @@ class PoCXCompactBlocksTest(BitcoinTestFramework):
             peer.last_message.pop('getblocktxn', None)
         encoded = HeaderAndShortIDs()
         encoded.initialize_from_block(block, nonce=0xfedcba9876543210, use_witness=True)
+        peer.send_without_ping(msg_headers([CBlockHeader(block)]))
+        peer.wait_for_getdata([block.hash_int])
         peer.send_and_ping(msg_cmpctblock(encoded.to_p2p()))
         self.wait_until(lambda: target.getbestblockhash() == blockhash)
         with p2p_lock:

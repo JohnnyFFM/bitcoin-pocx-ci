@@ -10,6 +10,7 @@ import random
 import shutil
 import time
 
+from test_framework.blocktools import COINBASE_MATURITY
 from test_framework.messages import (
     COIN,
     DEFAULT_BLOCK_RESERVED_WEIGHT,
@@ -708,6 +709,10 @@ class EstimateFeeTest(BitcoinTestFramework):
         # Split two coinbases into many small utxos
         self.start_node(0)
         self.wallet = MiniWallet(self.nodes[0])
+        # The split below takes ten coinbases instead of two. Mine and mature eight
+        # more, so the later scenarios find as many confirmed coins as upstream.
+        self.generate(self.wallet, 8, sync_fun=self.no_op)
+        self.generate(self.nodes[0], COINBASE_MATURITY, sync_fun=self.no_op)
         self.initial_split(self.nodes[0])
         self.log.info("Finished splitting")
 

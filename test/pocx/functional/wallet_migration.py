@@ -1536,6 +1536,8 @@ class WalletMigrationTest(PairedMigrationWallets, BitcoinTestFramework):
             self.master_node.wallets_path / wallet_name,
             dirs_exist_ok=True,
         )
+        # Construct the native-context fixture, as migrate_and_get_rpc does.
+        self.rebase_migration_fixture(wallet_name)
 
         migrate_info = self.master_node.migratewallet(wallet_name=wallet_name, load_wallet=False)
 

@@ -47,7 +47,9 @@ cover proof validation and difficulty adjustment in their place.
   `get_next_work`, `get_next_work_lower_limit_actual`, `get_next_work_pow_limit`,
   `get_next_work_upper_limit_actual`, and `ChainParams_TESTNET4_sanity` (Bitcoin's
   Testnet4 is compiled out).
-- **Functional:** `mining_mainnet.py`; inside adapted tests, the nonce-only
+- **Functional:** `mining_mainnet.py`, `wallet_ancient_migration.py` (v0.14.3
+  nodes mine and replay a proof-of-work chain) and `feature_txindex_compatibility.py`
+  (starts on a Bitcoin Core v28.2 block directory); inside adapted tests, the nonce-only
   `submitSolution` path of `interface_ipc_mining.py` and the proof-of-work CLI
   path of `tool_signet_miner.py`. The reasons are recorded in `manifest.json`.
 - **Fuzz:** the `pow` and `pow_transition` targets.
